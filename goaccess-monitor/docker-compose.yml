@@ -1,0 +1,35 @@
+services:
+  services:
+    goaccess:
+      image: allinurl/goaccess:latest
+      restart: unless-stopped
+      command:
+        - /srv/logs/alllogs.json
+        - --config-file=/etc/goaccess/goaccess.conf
+        - --output=/srv/report/index.html
+        - --real-time-html
+        - --port=7890
+        - --ws-url=wss://stats.cf2m.tech:443/ws
+      volumes:
+        - /etc/dokploy/traefik/logs/alllogs.json:/srv/logs/alllogs.json:ro
+        - ./goaccess.conf:/etc/goaccess/goaccess.conf:ro
+        - goaccess_report:/srv/report
+        - goaccess_data:/srv/data
+
+    web:
+      image: nginx:alpine
+      restart: unless-stopped
+      volumes:
+        - goaccess_report:/usr/share/nginx/html:ro
+        - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      networks:
+        - default
+        - dokploy-network
+
+  volumes:
+    goaccess_report:
+    goaccess_data:
+
+  networks:
+    dokploy-network:
+      external: true
